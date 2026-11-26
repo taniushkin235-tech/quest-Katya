@@ -1,0 +1,410 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Katya's Beijing Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky wine bar with score, one cream "station" card at a time, fixed Back / Next bar. Single warm look by design. */
+:root{--wine:#5C1E2E;--gold:#B8873A;--cream:#FCF8F5;--line:#E8DAD3;--soft:#F7EFEA;--ok:#2E8B57;--okbg:#E3F3E8;--ink:#2d1f23;--mute:#7a6a6a;--page:#F0E6E1;--tipbg:#FFF6DF;--white:#FFFFFF;--gutter-l:max(14px,env(safe-area-inset-left,0px));--gutter-r:max(14px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:var(--page);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--wine)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--wine);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px var(--gutter-r) 10px var(--gutter-l);font-weight:800;font-size:17px}
+.top span{min-width:0}
+.top b{background:#fff;color:var(--wine);border-radius:20px;padding:4px 12px;white-space:nowrap}
+.wrap{max-width:720px;margin:0 auto;padding:14px var(--gutter-r) 120px var(--gutter-l)}
+.step{display:none;background:var(--cream);border-radius:28px;padding:20px 18px 24px;box-shadow:0 4px 18px rgba(92,30,46,.12)}
+.step.on{display:block}
+.kick{font-size:14px;letter-spacing:.09em;font-weight:800;color:var(--gold);text-transform:uppercase}
+.hd{display:flex;gap:12px;align-items:center;margin-top:8px}
+.num{width:46px;height:46px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+h2{font-family:Lora,Georgia,serif;color:var(--wine);font-size:27px;line-height:1.2;margin:2px 0 0;text-wrap:balance;min-width:0}
+hr{border:0;border-top:2px solid var(--line);margin:16px 0}
+.ins{font-size:19px;color:var(--mute);margin:0 0 14px;line-height:1.45}
+.ins small{display:block;font-size:16px;margin-top:4px}
+.tip{background:var(--tipbg);border:3px solid var(--gold);border-radius:20px;padding:12px 16px;font-size:18px;line-height:1.45;margin:0 0 16px}
+.tip b{color:var(--wine)}
+.btn{background:#fff;border:3px solid var(--line);border-radius:22px;min-height:64px;padding:8px 10px;font:800 22px Manrope,sans-serif;color:var(--wine);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;overflow-wrap:anywhere}
+.btn.sel{border-color:var(--gold);background:var(--tipbg)}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:#1b6b3c}
+.btn.no{opacity:.4;background:#eee}
+.btn:disabled{cursor:default}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcol{display:grid;gap:12px;align-content:start;min-width:0}
+.status{margin-top:16px;background:var(--soft);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-weight:700;font-size:17px}
+.card{background:#fff;border:3px solid var(--line);border-radius:26px;padding:16px;margin-bottom:14px}
+.pics{font-size:30px;line-height:1.5;letter-spacing:6px}
+.q{font:800 24px Manrope,sans-serif;margin:6px 0 12px;line-height:1.3}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts .btn:last-child:nth-child(odd){grid-column:1/-1}
+.opts.one{grid-template-columns:1fr}
+.opts.one .btn{font-size:19px;justify-content:flex-start;text-align:left}
+.spk{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.spk .go{flex:none}
+.link{background:none;border:0;color:var(--mute);font:700 16px Manrope;text-decoration:underline;padding:8px}
+.go{background:var(--wine);color:#fff;border:0;border-radius:20px;padding:14px 24px;font:800 20px Manrope,sans-serif;min-height:56px}
+.go:disabled{opacity:.4;cursor:default}
+.ghost{background:var(--soft);color:var(--ink);border:3px solid var(--line);border-radius:20px;padding:12px 20px;font:800 20px Manrope,sans-serif;min-height:56px}
+.tray{min-height:68px;border:3px dashed var(--gold);border-radius:22px;background:var(--soft);padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tray.ok{border-color:var(--ok);background:var(--okbg);border-style:solid}
+.tray .ph{color:#9a8a8a;font-size:19px;padding-left:6px}
+.pool{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.word{background:#fff;border:3px solid var(--wine);color:var(--wine);border-radius:20px;padding:10px 20px;font:800 24px Manrope,sans-serif;min-height:58px}
+.word.in{background:var(--wine);color:#fff}
+.word:disabled{opacity:.25}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-weight:800;font-size:18px;color:var(--mute)}
+.cue{font-size:24px;font-weight:800;color:var(--wine);line-height:1.3}
+.row-l{font-weight:800;color:var(--gold);letter-spacing:.07em;text-transform:uppercase;font-size:14px;margin:16px 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips .btn{width:auto;min-width:64px;min-height:56px;font-size:20px;padding:6px 14px}
+.build{background:#fff;border:3px solid var(--line);border-radius:26px;padding:18px;margin:18px 0;text-align:center}
+.build .big{font:700 30px Lora,Georgia,serif;color:var(--wine);line-height:1.35;overflow-wrap:anywhere}
+.build .rule{margin-top:8px;font-size:17px;color:var(--mute);font-weight:700}
+.can{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;font:700 19px Manrope,sans-serif;color:var(--ink);min-height:64px}
+.can .bx{width:34px;height:34px;border-radius:10px;border:3px solid var(--wine);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.can.on{border-color:var(--ok);background:var(--okbg)}
+.can.on .bx{background:var(--ok);border-color:var(--ok)}
+.hw{background:var(--tipbg);border:3px solid var(--gold);border-radius:22px;padding:16px;font-size:19px;line-height:1.5;margin-top:16px}
+.hw b{color:var(--wine)}
+.sum{text-align:center;margin:18px 0 6px}
+.sum .st{font-size:44px;letter-spacing:4px}
+.sum .tx{font:700 28px Lora,Georgia,serif;color:var(--wine)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--cream);border-top:2px solid var(--line);padding:12px var(--gutter-r) calc(12px + env(safe-area-inset-bottom,0px)) var(--gutter-l);z-index:6}
+.nav>div{max-width:720px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav .pg{font-weight:800;color:var(--mute);font-size:19px}
+.nav .go,.nav .ghost{min-width:112px}
+.nav .ghost:disabled{opacity:.4}
+@media(max-width:420px){.btn{font-size:20px}.word{font-size:21px;padding:10px 16px}.build .big{font-size:26px}}
+@media(min-width:700px){h2{font-size:32px}.btn{font-size:26px;min-height:72px}.opts.one .btn{font-size:22px}.pics{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+
+<div class="top"><span>Katya · Beijing Quest</span><b id="score">⭐ 0</b></div>
+<div class="wrap" id="app"></div>
+<div class="nav"><div>
+  <button class="ghost" id="back">← Back</button>
+  <span class="pg" id="pg">1 / 8</span>
+  <button class="go" id="next">Next →</button>
+</div></div>
+
+<script>
+(function(){
+var got=0,max=0,cur=0;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function shake(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function opts(list){return list.map(function(s){return {v:s,h:s}})}
+function say(t){
+  try{
+    if(!('speechSynthesis' in window))return false;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;
+    var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^en[-_]US/i.test(x.lang)})[0];
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);return true;
+  }catch(e){return false}
+}
+function award(){got++;upd()}
+function upd(){
+  document.getElementById('score').textContent='⭐ '+got;
+  var s=document.getElementById('sum');
+  if(s){
+    var r=max?got/max:0;
+    s.querySelector('.st').textContent=r>=.85?'⭐⭐⭐⭐⭐':r>=.6?'⭐⭐⭐⭐':r>=.3?'⭐⭐⭐':'⭐⭐';
+    s.querySelector('.tx').textContent=(r>=.85?'Super, Katya! ':r>=.6?'Good job, Katya! ':'Nice try, Katya! ')+got+' / '+max;
+  }
+}
+
+/* ---------- components ---------- */
+function match(body,pairs){
+  var grid=el('div','mgrid'),L=el('div','mcol'),R=el('div','mcol');
+  var status=el('div','status','<span>Tap a word, then its match</span><b>0 / '+pairs.length+'</b>');
+  var selId=null,selBtn=null,done=0,miss={},lb={},rb={};
+  shuffle(pairs).forEach(function(p){
+    var b=el('button','btn',p.l);lb[p.id]=b;
+    b.onclick=function(){
+      if(b.disabled)return;
+      if(selBtn)selBtn.classList.remove('sel');
+      selBtn=b;selId=p.id;b.classList.add('sel');say(p.say);
+    };
+    L.appendChild(b);
+  });
+  shuffle(pairs).forEach(function(p){
+    var b=el('button','btn',p.r);rb[p.id]=b;
+    b.onclick=function(){
+      if(b.disabled)return;
+      if(!selId){shake(b);return}
+      if(selId===p.id){
+        lb[p.id].classList.remove('sel');lb[p.id].classList.add('ok');lb[p.id].disabled=true;
+        b.classList.add('ok');b.disabled=true;
+        if(!miss[p.id])award();
+        done++;selId=null;selBtn=null;
+        status.querySelector('b').textContent=done+' / '+pairs.length+(done===pairs.length?' ⭐':'');
+      }else{
+        miss[selId]=true;shake(b);
+        lb[selId].classList.remove('sel');selId=null;selBtn=null;
+      }
+    };
+    R.appendChild(b);
+  });
+  grid.appendChild(L);grid.appendChild(R);body.appendChild(grid);body.appendChild(status);
+}
+
+function choice(body,o){
+  var card=el('div','card');
+  if(o.pics)card.appendChild(el('div','pics',o.pics));
+  if(o.speak){
+    var sp=el('div','spk');
+    var g=el('button','go','🔊 Listen');g.onclick=function(){say(o.speak)};
+    var sh=el('button','link','Show text');
+    var w=el('b','','');w.style.color='var(--wine)';w.style.fontSize='20px';
+    sh.onclick=function(){w.textContent=o.speak;sh.style.display='none'};
+    sp.appendChild(g);sp.appendChild(sh);sp.appendChild(w);card.appendChild(sp);
+  }
+  if(o.q)card.appendChild(el('div','q',o.q));
+  var box=el('div','opts'+(o.one?' one':''));
+  var missed=false,solved=false,bs=[];
+  shuffle(o.opts).forEach(function(op){
+    var b=el('button','btn',op.h);bs.push(b);
+    b.onclick=function(){
+      if(solved||b.disabled)return;
+      if(op.v===o.ans){
+        solved=true;b.classList.add('ok');
+        bs.forEach(function(x){if(x!==b){x.disabled=true}});b.disabled=true;
+        if(!missed)award();
+      }else{missed=true;b.classList.add('no');b.disabled=true;shake(b)}
+    };
+    box.appendChild(b);
+  });
+  card.appendChild(box);body.appendChild(card);
+}
+
+function order(body,items){
+  items.forEach(function(it){
+    var card=el('div','card');
+    card.appendChild(el('div','cue',it.cue));
+    var tray=el('div','tray');var pool=el('div','pool');
+    var fb=el('span','fb','');
+    var acts=el('div','acts');
+    var chk=el('button','go','Check'),clr=el('button','ghost','Clear');
+    acts.appendChild(chk);acts.appendChild(clr);acts.appendChild(fb);
+    var picked=[],missed=false,solved=false,words=shuffle(it.words);
+    function draw(){
+      tray.innerHTML='';pool.innerHTML='';
+      if(solved){
+        tray.classList.add('ok');
+        var t=el('b','',it.a+(it.p||'.'));
+        t.style.cssText='font:700 26px Lora,Georgia,serif;color:#1b6b3c;padding:4px 8px';
+        tray.appendChild(t);return;
+      }
+      if(!picked.length)tray.appendChild(el('span','ph','Tap words below…'));
+      picked.forEach(function(i){
+        var b=el('button','word in',words[i]);
+        b.onclick=function(){picked.splice(picked.indexOf(i),1);draw()};
+        tray.appendChild(b);
+      });
+      words.forEach(function(w,i){
+        var b=el('button','word',w);b.disabled=picked.indexOf(i)>-1;
+        b.onclick=function(){picked.push(i);fb.textContent='';draw()};
+        pool.appendChild(b);
+      });
+    }
+    chk.onclick=function(){
+      if(solved||!picked.length)return;
+      var s=picked.map(function(i){return words[i]}).join(' ');
+      if(s===it.a){
+        solved=true;fb.textContent='✅ Great!';
+        if(!missed)award();draw();
+      }else{missed=true;shake(tray);fb.textContent='Try again 🙂'}
+    };
+    clr.onclick=function(){if(solved)return;picked=[];fb.textContent='';draw()};
+    card.appendChild(tray);card.appendChild(pool);card.appendChild(acts);
+    body.appendChild(card);draw();
+  });
+}
+
+/* ---------- steps ---------- */
+var STEPS=[
+ {k:'Words',pts:6,t:'Match the words!',
+  ins:'Tap an English word on the left. Then tap its Russian match.<small>Нажми английское слово, потом его перевод.</small>',
+  tip:'<b>Lesson 1.</b> I want <b>to</b> + verb: I want to travel.',
+  b:function(body){
+    match(body,[['speak','говорить'],['travel','путешествовать'],['understand','понимать'],['talk','разговаривать'],['people','люди'],['because','потому что']].map(function(x){return {id:x[0],l:x[0],r:x[1],say:x[0]}}));
+  }},
+ {k:'Me and you',pts:5,t:'Me, you, my family',
+  ins:'Choose the right word.<small>Выбери верное слово.</small>',
+  tip:'<b>Lessons 2 and 3.</b> I am, you are, she is, they are. my, your, <b>his</b> (man), <b>her</b> (woman), our.',
+  b:function(body){
+    [['She ___ a guide.',['is','are','am'],'is'],
+     ['They ___ from Italy.',['are','is','am'],'are'],
+     ['This is my brother. ___ name is Tom.',['His','Her','Your'],'His'],
+     ['We are friends. ___ city is Beijing.',['Our','We','Us'],'Our'],
+     ['Is she your sister? Yes, ___.',['she is','she does','she can'],'she is']
+    ].forEach(function(x){choice(body,{q:x[0],opts:opts(x[1]),ans:x[2]})});
+  }},
+ {k:'Things',pts:5,t:'What is this?',
+  ins:'Look at the picture. Choose the right word.<small>Посмотри на картинку и выбери слово.</small>',
+  tip:'<b>Lesson 4.</b> <b>a</b> + consonant sound (a key). <b>an</b> + vowel sound (an apple). One thing: this is. Many things: these are.',
+  b:function(body){
+    [['🍎','This is ___ apple.',['a','an','some'],'an'],
+     ['🔑','This is ___ key.',['a','an','some'],'a'],
+     ['☂️','This is ___ umbrella.',['a','an','some'],'an'],
+     ['🔑🔑🔑','These ___ my keys.',['are','is','am'],'are'],
+     ['📱','Is this your phone? No, ___.',["it isn't","I'm not","it doesn't"],"it isn't"]
+    ].forEach(function(x){choice(body,{pics:x[0],q:x[1],opts:opts(x[2]),ans:x[3]})});
+  }},
+ {k:'My day',pts:5,t:'Every day',
+  ins:'Choose the right verb.<small>Выбери правильный глагол.</small>',
+  tip:'<b>Lessons 5 and 6.</b> I / you / we / they + verb. <b>He / she / it + verb + s</b>: she works, he watches, she has.',
+  b:function(body){
+    [['I ___ English every day.',['study','studies','am study'],'study'],
+     ['My mom ___ in a bank.',['works','work','is work'],'works'],
+     ['He ___ TV in the evening.',['watches','watchs','watching'],'watches'],
+     ['My sister ___ a big car.',['has','have','haves'],'has'],
+     ['She ___ up at 7.',['gets','get','getting'],'gets']
+    ].forEach(function(x){choice(body,{q:x[0],opts:opts(x[1]),ans:x[2]})});
+  }},
+ {k:'Questions',pts:7,t:'Ask and answer',
+  ins:'Choose the word. Then put the words in order.<small>Выбери слово. Потом собери вопрос или предложение.</small>',
+  tip:'<b>Lessons 7 and 8.</b> <b>Do</b> you ...? <b>Does</b> she ...? After does / doesn\'t the verb has <b>no -s</b>: Does she work? She doesn\'t work.',
+  b:function(body){
+    [['___ she work here?',['Does','Do','Is'],'Does'],
+     ['Do you like tea? Yes, ___.',['I do','I like','I am'],'I do'],
+     ['He ___ drink coffee.',["doesn't","don't","isn't"],"doesn't"],
+     ["She doesn't ___ here.",['work','works','working'],'work']
+    ].forEach(function(x){choice(body,{q:x[0],opts:opts(x[1]),ans:x[2]})});
+    body.appendChild(el('div','row-l','Word order'));
+    order(body,[
+      {cue:'Где ты живёшь?',a:'Where do you live',p:'?',words:['live','Where','you','do']},
+      {cue:'Она не любит понедельники.',a:"She doesn't like Mondays",p:'.',words:['Mondays','She','like',"doesn't"]},
+      {cue:'Он работает в Пекине?',a:'Does he work in Beijing',p:'?',words:['Beijing','Does','in','he','work']}
+    ]);
+  }},
+ {k:'Places and skills',pts:5,t:'Places and things I can do',
+  ins:'Choose the right word.<small>Выбери верное слово.</small>',
+  tip:'<b>Lessons 9 and 10.</b> There <b>is</b> one, there <b>are</b> many. Is there ...? There isn\'t <b>any</b>. <b>can</b> never changes: she can swim. Can you ...? No, I can\'t.',
+  b:function(body){
+    [['There ___ two cats in my room.',['are','is','be'],'are'],
+     ['___ there a bank near here?',['Is','Are','Do'],'Is'],
+     ["There isn't ___ milk.",['any','a','some'],'any'],
+     ['She ___ swim.',['can','cans','can to'],'can'],
+     ["Can you swim? No, I ___.",["can't","don't","not"],"can't"]
+    ].forEach(function(x){choice(body,{q:x[0],opts:opts(x[1]),ans:x[2]})});
+  }},
+ {k:'Listen',pts:4,t:'Listen and tap!',
+  ins:'Press Listen. Tap the sentence you hear.<small>Нажми Listen и выбери предложение, которое услышала.</small>',
+  tip:'Listen for the little words: <b>can / can\'t</b>, <b>is / are</b>, <b>do / does / doesn\'t</b>.',
+  b:function(body){
+    [["I can't swim.",["I can swim.","I can't swim.","I don't swim."]],
+     ['There are two cats.',['There is a cat.','There are two cats.','There are two dogs.']],
+     ["She doesn't work here.",['She works here.',"She doesn't work here.",'Does she work here?']],
+     ['What do you do?',['What do you do?','What does she do?','Where do you live?']]
+    ].forEach(function(x){choice(body,{speak:x[0],ans:x[0],one:true,opts:opts(x[1])})});
+  }},
+ {k:'My turn',pts:0,t:'Make your own sentences!',
+  ins:'Choose, then press Listen and say it out loud.<small>Выбирай и говори вслух.</small>',
+  b:function(body){
+    /* part A: Present Simple maker */
+    var S={who:'She',mode:'+',v:1};
+    var WHO=['I','You','We','They','She','He'];
+    var VERBS=[['like','likes','tea'],['work','works','in Beijing'],['speak','speaks','English'],['live','lives','in Beijing'],['study','studies','Chinese'],['drink','drinks','coffee']];
+    var big=el('div','big'),rule=el('div','rule');
+    var build=el('div','build');build.appendChild(big);build.appendChild(rule);
+    var say1=el('button','go','🔊 Listen');
+    var ctl=el('div','');
+    function third(){return S.who==='She'||S.who==='He'}
+    function sentence(){
+      var v=VERBS[S.v],subj=S.who==='I'?'I':S.who.toLowerCase();
+      if(S.mode==='+')return S.who+' '+(third()?v[1]:v[0])+' '+v[2]+'.';
+      if(S.mode==='-')return S.who+' '+(third()?"doesn't":"don't")+' '+v[0]+' '+v[2]+'.';
+      return (third()?'Does':'Do')+' '+subj+' '+v[0]+' '+v[2]+'?';
+    }
+    function ruleText(){
+      var t=third();
+      if(S.mode==='+')return t?'he / she → verb + s':'I / you / we / they → the verb stays the same';
+      if(S.mode==='-')return t?"he / she → doesn't + verb":"I / you / we / they → don't + verb";
+      return t?'he / she → Does ... + verb?':'I / you / we / they → Do ... + verb?';
+    }
+    function draw(){big.textContent=sentence();rule.textContent=ruleText()}
+    function row(label,items,key,def){
+      ctl.appendChild(el('div','row-l',label));
+      var box=el('div','chips'),bs=[];
+      items.forEach(function(it){
+        var b=el('button','btn'+(it.v===def?' sel':''),it.h);bs.push(b);
+        b.onclick=function(){S[key]=it.v;bs.forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');draw()};
+        box.appendChild(b);
+      });
+      ctl.appendChild(box);
+    }
+    row('1 · Who?',WHO.map(function(w){return {v:w,h:w}}),'who','She');
+    row('2 · Which sentence?',[{v:'+',h:'＋ I do'},{v:'-',h:"✗ I don't"},{v:'?',h:'? Question'}],'mode','+');
+    row('3 · What do you do?',VERBS.map(function(v,i){return {v:i,h:v[0]+' '+v[2]}}),'v',1);
+    say1.onclick=function(){say(sentence())};
+    body.appendChild(el('div','row-l','A · Present Simple'));
+    body.appendChild(build);body.appendChild(ctl);
+    var a1=el('div','acts');a1.style.marginTop='16px';a1.appendChild(say1);body.appendChild(a1);
+    draw();
+
+    /* part B: my goal */
+    var GOALS=['read books','watch films','talk to my cat','tell jokes','understand memes','order food','make friends','sing in English','write emails','help a lost tourist'];
+    var gS='make friends';
+    var gbig=el('div','big');
+    var gb=el('div','build');gb.appendChild(gbig);
+    var gctl=el('div','chips'),gbs=[];
+    function gtext(){return 'In six months I want to '+gS+'.'}
+    function gdraw(){gbig.textContent=gtext()}
+    GOALS.forEach(function(g){
+      var b=el('button','btn'+(g===gS?' sel':''),g);gbs.push(b);
+      b.onclick=function(){gS=g;gbs.forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');gdraw()};
+      gctl.appendChild(b);
+    });
+    var say2=el('button','go','🔊 Listen');say2.onclick=function(){say(gtext())};
+    body.appendChild(el('div','row-l','B · My goal'));
+    body.appendChild(gb);body.appendChild(gctl);
+    var a2=el('div','acts');a2.style.marginTop='16px';a2.appendChild(say2);body.appendChild(a2);
+    gdraw();
+
+    body.appendChild(el('div','row-l','Today I can…'));
+    ['say what I want to do: I want to ...','tell about me and my family','ask and answer with Do / Does','say what there is in a place','say what I can and can\'t do'].forEach(function(t){
+      var c=el('button','can','<span class="bx"></span><span>'+t+'</span>');
+      c.onclick=function(){var on=c.classList.toggle('on');c.querySelector('.bx').textContent=on?'✓':''};
+      body.appendChild(c);
+    });
+    var sum=el('div','sum','<div class="st"></div><div class="tx"></div>');sum.id='sum';body.appendChild(sum);
+    body.appendChild(el('div','hw','<b>Homework.</b> Record a voice message, 1–2 minutes, and send it to your teacher in Telegram. Say: <b>“Hello, I\'m Katya. I live in ... In six months I want to ... I can ... There is ... near my home.”</b>'));
+  }}
+];
+
+/* ---------- build ---------- */
+var app=document.getElementById('app'),secs=[];
+STEPS.forEach(function(s,i){
+  max+=s.pts;
+  var sec=el('section','step');
+  sec.innerHTML='<div class="kick">'+s.k+(s.pts?' · '+s.pts+' POINTS':'')+'</div>'
+    +'<div class="hd"><div class="num">'+(i+1)+'</div><h2>'+s.t+'</h2></div><hr><p class="ins">'+s.ins+'</p>'+(s.tip?'<div class="tip">'+s.tip+'</div>':'');
+  var body=el('div','');sec.appendChild(body);s.b(body);
+  app.appendChild(sec);secs.push(sec);
+});
+function show(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));
+  secs.forEach(function(s,j){s.classList.toggle('on',j===cur)});
+  document.getElementById('pg').textContent=(cur+1)+' / '+STEPS.length;
+  document.getElementById('back').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  try{speechSynthesis.cancel()}catch(e){}
+  upd();window.scrollTo(0,0);
+}
+document.getElementById('back').onclick=function(){show(cur-1)};
+document.getElementById('next').onclick=function(){show(cur+1)};
+show(0);
+})();
+</script>
+
+</body></html>
